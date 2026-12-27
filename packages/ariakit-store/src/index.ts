@@ -64,6 +64,7 @@ interface FastPathFrame<S> {
 }
 
 interface StoreInternals<S = State> {
+  getInitialState: () => S;
   setup: StoreSetup;
   init: StoreInit;
   subscribe: StoreSubscribe<S>;
@@ -863,6 +864,7 @@ export function createStore<S extends State>(
     getState,
     setState,
     __unstableInternals: {
+      getInitialState: () => initialState,
       setup: storeSetup,
       init: storeInit,
       subscribe: storeSubscribe,
@@ -874,6 +876,23 @@ export function createStore<S extends State>(
   };
 
   return finalStore;
+}
+
+/**
+ * Returns the initial state passed to `createStore`, used as the server
+ * snapshot during hydration so late-hydrating subscribers match the server
+ * HTML before syncing with the live store state.
+ */
+export function getInitialState<T extends Store>(
+  store?: T | null,
+): StoreState<T> | undefined {
+  if (!store) return;
+  const internals = (
+    store as Store & {
+      __unstableInternals?: Partial<StoreInternals<StoreState<T>>>;
+    }
+  ).__unstableInternals;
+  return internals?.getInitialState?.() ?? store.getState();
 }
 
 /**

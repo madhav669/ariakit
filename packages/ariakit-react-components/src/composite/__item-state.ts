@@ -1,5 +1,9 @@
 import { useKeyedStoreState } from "@ariakit/react-store";
-import { unstable_createKeyedSubscription, subscribe } from "@ariakit/store";
+import {
+  getInitialState,
+  unstable_createKeyedSubscription,
+  subscribe,
+} from "@ariakit/store";
 import { chain, noop } from "@ariakit/utils";
 import type { ContextType } from "react";
 import * as React from "react";
@@ -145,7 +149,9 @@ export function useItemState({
   // A number, so the snapshot is stable without caching an object.
   const getItemFlags = (isServerSnapshot: boolean) => {
     if (!store) return tabbableFlag;
-    const { activeId } = store.getState();
+    const { activeId } =
+      (isServerSnapshot ? getInitialState(store) : store.getState()) ??
+      store.getState();
     let mode = getTabbableMode(store);
     if (isServerSnapshot) {
       // The HTML from the server has all the items in the tab order. Items that

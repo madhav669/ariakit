@@ -77,10 +77,8 @@ export const useTab = createHook<TagName, TabOptions>(function useTab({
     store?.setSelectedId(id);
   });
 
-  const panelId = useStoreState(
-    store.panels,
-    ["items"],
-    () => store.panel(id)?.id,
+  const panelId = useStoreState(store.panels, ["items"], (state) =>
+    id ? state?.items.find((panel) => panel.tabId === id)?.id : undefined,
   );
   const shouldRegisterItem = defaultId ? props.shouldRegisterItem : false;
 

@@ -3,7 +3,7 @@ import {
   useLiveRef,
   useSafeLayoutEffect,
 } from "@ariakit/react-utils";
-import { batch, init, subscribe } from "@ariakit/store";
+import { batch, getInitialState, init, subscribe } from "@ariakit/store";
 import type {
   Store as CoreStore,
   unstable_KeyedSubscription,
@@ -215,8 +215,7 @@ export function useStoreState(
     [store, subscriptionKeys],
   );
 
-  const getSnapshot = () => {
-    const state = store?.getState();
+  const getSnapshotFor = (state: State | undefined) => {
     if (isStoreKeyArray(keyOrKeysOrSelector)) {
       return selector?.(state);
     }
@@ -228,7 +227,10 @@ export function useStoreState(
     return state[keyOrKeysOrSelector];
   };
 
-  return useSyncExternalStore(storeSubscribe, getSnapshot, getSnapshot);
+  const getSnapshot = () => getSnapshotFor(store?.getState());
+  const getServerSnapshot = () => getSnapshotFor(getInitialState(store));
+
+  return useSyncExternalStore(storeSubscribe, getSnapshot, getServerSnapshot);
 }
 
 type StoreStateObject<T extends StateStore, S> = Record<
